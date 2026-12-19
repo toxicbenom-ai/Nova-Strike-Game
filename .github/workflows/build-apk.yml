@@ -38,6 +38,15 @@ jobs:
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
+      # Keep a consistent debug keystore across CI runs so future APK updates
+      # install cleanly over previous CI-built Nova Strike installs without
+      # INSTALL_FAILED_UPDATE_INCOMPATIBLE signature mismatches.
+      - name: Cache Android debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nova-strike-debug-keystore-v1
+
       - name: Install JavaScript dependencies
         run: |
           if [ -f package-lock.json ]; then
@@ -62,7 +71,7 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Verify APK output
+      - name: Verify APK manifest, SDK compatibility, and signature
         run: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
           if [ ! -f "$APK_PATH" ]; then
@@ -70,6 +79,17 @@ jobs:
             exit 1
           fi
           ls -lh "$APK_PATH"
+
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR"/build-tools/* 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$BUILD_TOOLS_DIR" ]; then
+            echo "--- APK Badging ---"
+            "$BUILD_TOOLS_DIR/aapt" dump badging "$APK_PATH" | head -n 10 || true
+            echo "--- APK Signature Verification ---"
+            "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$APK_PATH"
+          else
+            echo "Warning: ANDROID_SDK_ROOT build-tools not found for apksigner verification"
+          fi
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
