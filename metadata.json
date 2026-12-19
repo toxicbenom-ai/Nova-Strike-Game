@@ -1,0 +1,6 @@
+{
+  "name": "Nova Strike",
+  "description": "Mobile-first neon space typing shooter arcade game with English and Hindi Devanagari support, Kids Mode, local 2-player friend duels, and leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,15 @@
+{
+	"appId": "com.novastrike.game",
+	"appName": "Nova Strike",
+	"webDir": "dist",
+	"backgroundColor": "#020611",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": false,
+		"captureInput": false,
+		"backgroundColor": "#020611",
+		"webContentsDebuggingEnabled": false
+	}
+}
